@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.ReviewMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.Review">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="review_id" property="reviewId" jdbcType="VARCHAR"/>
+        <result column="user_name" property="userName" jdbcType="VARCHAR"/>
+        <result column="user_url" property="userUrl" jdbcType="VARCHAR"/>
+        <result column="content" property="content" jdbcType="LONGVARCHAR"/>
+        <result column="original_score" property="originalScore" jdbcType="INTEGER"/>
+        <result column="recommended" property="recommended" jdbcType="BIT"/>
+        <result column="playtime_forever" property="playtimeForever" jdbcType="INTEGER"/>
+        <result column="playtime_at_review" property="playtimeAtReview" jdbcType="INTEGER"/>
+        <result column="review_time" property="reviewTime" jdbcType="TIMESTAMP"/>
+        <result column="last_played" property="lastPlayed" jdbcType="TIMESTAMP"/>
+        <result column="helpful_count" property="helpfulCount" jdbcType="INTEGER"/>
+        <result column="funny_count" property="funnyCount" jdbcType="INTEGER"/>
+        <result column="comment_count" property="commentCount" jdbcType="INTEGER"/>
+        <result column="language" property="language" jdbcType="VARCHAR"/>
+        <result column="source_platform" property="sourcePlatform" jdbcType="VARCHAR"/>
+        <result column="version" property="version" jdbcType="VARCHAR"/>
+        <result column="is_analyzed" property="isAnalyzed" jdbcType="BIT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_id, review_id, user_name, user_url, content, original_score, 
+        recommended, playtime_forever, playtime_at_review, review_time, last_played,
+        helpful_count, funny_count, comment_count, language, source_platform, version,
+        is_analyzed, create_time, update_time
+    </sql>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review 
+        WHERE game_id = #{gameId} ORDER BY review_time DESC
+    </select>
+    
+    <select id="selectByGameIdAndTimeRange" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review 
+        WHERE game_id = #{gameId} 
+        AND review_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY review_time DESC
+    </select>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review WHERE id = #{id}
+    </select>
+    
+    <select id="selectByReviewId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review 
+        WHERE review_id = #{reviewId} AND game_id = #{gameId}
+    </select>
+    
+    <select id="selectUnanalyzed" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review 
+        WHERE is_analyzed = 0 ORDER BY review_time ASC LIMIT #{limit}
+    </select>
+    
+    <select id="selectBySentimentType" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review r
+        INNER JOIN sentiment_analysis sa ON r.id = sa.review_id
+        WHERE r.game_id = #{gameId} AND sa.sentiment_type = #{sentimentType}
+        ORDER BY r.review_time DESC
+    </select>
+    
+    <select id="selectByVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM review 
+        WHERE game_id = #{gameId} AND version = #{version}
+        ORDER BY review_time DESC
+    </select>
+    
+    <select id="countByGameId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM review WHERE game_id = #{gameId}
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.Review" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review (game_id, review_id, user_name, user_url, content, original_score, 
+        recommended, playtime_forever, playtime_at_review, review_time, last_played,
+        helpful_count, funny_count, comment_count, language, source_platform, version, is_analyzed)
+        VALUES (#{gameId}, #{reviewId}, #{userName}, #{userUrl}, #{content}, #{originalScore},
+        #{recommended}, #{playtimeForever}, #{playtimeAtReview}, #{reviewTime}, #{lastPlayed},
+        #{helpfulCount}, #{funnyCount}, #{commentCount}, #{language}, #{sourcePlatform}, #{version}, #{isAnalyzed})
+    </insert>
+    
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO review (game_id, review_id, user_name, user_url, content, original_score, 
+        recommended, playtime_forever, playtime_at_review, review_time, last_played,
+        helpful_count, funny_count, comment_count, language, source_platform, version, is_analyzed)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.gameId}, #{item.reviewId}, #{item.userName}, #{item.userUrl}, #{item.content}, 
+            #{item.originalScore}, #{item.recommended}, #{item.playtimeForever}, #{item.playtimeAtReview}, 
+            #{item.reviewTime}, #{item.lastPlayed}, #{item.helpfulCount}, #{item.funnyCount}, 
+            #{item.commentCount}, #{item.language}, #{item.sourcePlatform}, #{item.version}, #{item.isAnalyzed})
+        </foreach>
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.Review">
+        UPDATE review
+        SET game_id = #{gameId},
+            review_id = #{reviewId},
+            user_name = #{userName},
+            user_url = #{userUrl},
+            content = #{content},
+            original_score = #{originalScore},
+            recommended = #{recommended},
+            playtime_forever = #{playtimeForever},
+            playtime_at_review = #{playtimeAtReview},
+            review_time = #{reviewTime},
+            last_played = #{lastPlayed},
+            helpful_count = #{helpfulCount},
+            funny_count = #{funnyCount},
+            comment_count = #{commentCount},
+            language = #{language},
+            source_platform = #{sourcePlatform},
+            version = #{version},
+            is_analyzed = #{isAnalyzed}
+        WHERE id = #{id}
+    </update>
+    
+    <update id="updateAnalyzedStatus">
+        UPDATE review SET is_analyzed = #{analyzed} WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM review WHERE id = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.GameMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.Game">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_name" property="gameName" jdbcType="VARCHAR"/>
+        <result column="platform" property="platform" jdbcType="VARCHAR"/>
+        <result column="game_url" property="gameUrl" jdbcType="VARCHAR"/>
+        <result column="app_id" property="appId" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_name, platform, game_url, app_id, create_time, update_time
+    </sql>
+    
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM game ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM game WHERE id = #{id}
+    </select>
+    
+    <select id="selectByAppId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM game WHERE app_id = #{appId}
+    </select>
+    
+    <select id="selectByPlatform" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM game WHERE platform = #{platform}
+    </select>
+    
+    <select id="selectByNameLike" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM game 
+        WHERE game_name LIKE CONCAT('%', #{name}, '%')
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.Game" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO game (game_name, platform, game_url, app_id)
+        VALUES (#{gameName}, #{platform}, #{gameUrl}, #{appId})
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.Game">
+        UPDATE game
+        SET game_name = #{gameName},
+            platform = #{platform},
+            game_url = #{gameUrl},
+            app_id = #{appId}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM game WHERE id = #{id}
+    </delete>
+</mapper>

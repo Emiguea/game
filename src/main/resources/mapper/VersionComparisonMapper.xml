@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.VersionComparisonMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.VersionComparison">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="version" property="version" jdbcType="VARCHAR"/>
+        <result column="version_time" property="versionTime" jdbcType="TIMESTAMP"/>
+        <result column="review_count" property="reviewCount" jdbcType="INTEGER"/>
+        <result column="positive_rate" property="positiveRate" jdbcType="DOUBLE"/>
+        <result column="avg_sentiment_score" property="avgSentimentScore" jdbcType="DOUBLE"/>
+        <result column="top_positive_keywords" property="topPositiveKeywords" jdbcType="LONGVARCHAR"/>
+        <result column="top_negative_keywords" property="topNegativeKeywords" jdbcType="LONGVARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_id, version, version_time, review_count, positive_rate, 
+        avg_sentiment_score, top_positive_keywords, top_negative_keywords, create_time
+    </sql>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM version_comparison 
+        WHERE game_id = #{gameId} ORDER BY version_time DESC
+    </select>
+    
+    <select id="selectByGameIdAndVersion" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM version_comparison 
+        WHERE game_id = #{gameId} AND version = #{version}
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.VersionComparison" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO version_comparison (game_id, version, version_time, review_count, 
+        positive_rate, avg_sentiment_score, top_positive_keywords, top_negative_keywords)
+        VALUES (#{gameId}, #{version}, #{versionTime}, #{reviewCount},
+        #{positiveRate}, #{avgSentimentScore}, #{topPositiveKeywords}, #{topNegativeKeywords})
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.VersionComparison">
+        UPDATE version_comparison
+        SET review_count = #{reviewCount},
+            positive_rate = #{positiveRate},
+            avg_sentiment_score = #{avgSentimentScore},
+            top_positive_keywords = #{topPositiveKeywords},
+            top_negative_keywords = #{topNegativeKeywords}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteByGameId">
+        DELETE FROM version_comparison WHERE game_id = #{gameId}
+    </delete>
+</mapper>
