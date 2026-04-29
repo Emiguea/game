@@ -18,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -59,13 +61,22 @@ public class ReviewCrawlerService {
     public void crawlSteamReviews(Long gameId, String appId, int maxReviews) {
         log.info("开始爬取Steam游戏 {} (appId: {}) 的评论", gameId, appId);
         
-        int cursor = 0;
+        String cursor = "*";
         int batchSize = 100;
         int totalCrawled = 0;
+        Set<String> processedReviewIds = new HashSet<>();
         
         while (totalCrawled < maxReviews) {
+            String encodedCursor = "";
+            try {
+                encodedCursor = java.net.URLEncoder.encode(cursor, "UTF-8");
+            } catch (Exception e) {
+                log.error("URL编码cursor失败: {}", e.getMessage());
+                break;
+            }
+            
             String url = STEAM_REVIEWS_URL + appId + 
-                    "?json=1&filter=all&language=schinese&day_range=365&cursor=" + cursor + 
+                    "?json=1&filter=all&language=schinese&day_range=365&cursor=" + encodedCursor + 
                     "&review_type=all&purchase_type=all&num_per_page=" + batchSize;
             
             try {
@@ -116,7 +127,13 @@ public class ReviewCrawlerService {
                     log.info("没有更多游标，停止爬取");
                     break;
                 }
-                cursor = Integer.parseInt(cursorStr);
+                
+                if (cursorStr.equals(cursor)) {
+                    log.info("游标未变化，停止爬取以避免无限循环");
+                    break;
+                }
+                
+                cursor = cursorStr;
                 
                 Thread.sleep(1000);
                 
