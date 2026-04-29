@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.DimensionScoreMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.DimensionScore">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="dimension_type" property="dimensionType" jdbcType="VARCHAR"/>
+        <result column="dimension_name" property="dimensionName" jdbcType="VARCHAR"/>
+        <result column="avg_score" property="avgScore" jdbcType="DOUBLE"/>
+        <result column="review_count" property="reviewCount" jdbcType="INTEGER"/>
+        <result column="positive_count" property="positiveCount" jdbcType="INTEGER"/>
+        <result column="negative_count" property="negativeCount" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_id, dimension_type, dimension_name, avg_score, review_count, 
+        positive_count, negative_count, create_time, update_time
+    </sql>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM dimension_score 
+        WHERE game_id = #{gameId}
+    </select>
+    
+    <select id="selectByGameIdAndDimension" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM dimension_score 
+        WHERE game_id = #{gameId} AND dimension_type = #{dimensionType}
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.DimensionScore" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dimension_score (game_id, dimension_type, dimension_name, avg_score, 
+        review_count, positive_count, negative_count)
+        VALUES (#{gameId}, #{dimensionType}, #{dimensionName}, #{avgScore},
+        #{reviewCount}, #{positiveCount}, #{negativeCount})
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.DimensionScore">
+        UPDATE dimension_score
+        SET dimension_name = #{dimensionName},
+            avg_score = #{avgScore},
+            review_count = #{reviewCount},
+            positive_count = #{positiveCount},
+            negative_count = #{negativeCount}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteByGameId">
+        DELETE FROM dimension_score WHERE game_id = #{gameId}
+    </delete>
+</mapper>
