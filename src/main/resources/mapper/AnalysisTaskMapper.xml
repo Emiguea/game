@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.AnalysisTaskMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.AnalysisTask">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="task_type" property="taskType" jdbcType="VARCHAR"/>
+        <result column="task_name" property="taskName" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="progress" property="progress" jdbcType="INTEGER"/>
+        <result column="total_count" property="totalCount" jdbcType="INTEGER"/>
+        <result column="processed_count" property="processedCount" jdbcType="INTEGER"/>
+        <result column="error_message" property="errorMessage" jdbcType="LONGVARCHAR"/>
+        <result column="start_time" property="startTime" jdbcType="TIMESTAMP"/>
+        <result column="end_time" property="endTime" jdbcType="TIMESTAMP"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_id, task_type, task_name, status, progress, total_count, 
+        processed_count, error_message, start_time, end_time, create_time
+    </sql>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM analysis_task WHERE id = #{id}
+    </select>
+    
+    <select id="selectByStatus" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM analysis_task 
+        WHERE status = #{status} ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM analysis_task 
+        WHERE game_id = #{gameId} ORDER BY create_time DESC
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.AnalysisTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO analysis_task (game_id, task_type, task_name, status, progress, 
+        total_count, processed_count, start_time, end_time)
+        VALUES (#{gameId}, #{taskType}, #{taskName}, #{status}, #{progress},
+        #{totalCount}, #{processedCount}, #{startTime}, #{endTime})
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.AnalysisTask">
+        UPDATE analysis_task
+        SET status = #{status},
+            progress = #{progress},
+            total_count = #{totalCount},
+            processed_count = #{processedCount},
+            error_message = #{errorMessage},
+            start_time = #{startTime},
+            end_time = #{endTime}
+        WHERE id = #{id}
+    </update>
+    
+    <update id="updateProgress">
+        UPDATE analysis_task SET progress = #{progress}, processed_count = #{processedCount} WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM analysis_task WHERE id = #{id}
+    </delete>
+</mapper>

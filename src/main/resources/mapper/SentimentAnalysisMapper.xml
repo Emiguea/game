@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.SentimentAnalysisMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.SentimentAnalysis">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="review_id" property="reviewId" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="sentiment_type" property="sentimentType" jdbcType="VARCHAR"/>
+        <result column="sentiment_score" property="sentimentScore" jdbcType="DOUBLE"/>
+        <result column="positive_score" property="positiveScore" jdbcType="DOUBLE"/>
+        <result column="negative_score" property="negativeScore" jdbcType="DOUBLE"/>
+        <result column="segmented_words" property="segmentedWords" jdbcType="LONGVARCHAR"/>
+        <result column="keywords" property="keywords" jdbcType="LONGVARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, review_id, game_id, sentiment_type, sentiment_score, positive_score, 
+        negative_score, segmented_words, keywords, create_time
+    </sql>
+    
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sentiment_analysis WHERE id = #{id}
+    </select>
+    
+    <select id="selectByReviewId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sentiment_analysis WHERE review_id = #{reviewId}
+    </select>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sentiment_analysis 
+        WHERE game_id = #{gameId} ORDER BY create_time DESC
+    </select>
+    
+    <select id="countByGameIdAndSentiment" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM sentiment_analysis 
+        WHERE game_id = #{gameId} AND sentiment_type = #{sentimentType}
+    </select>
+    
+    <select id="selectByGameIdAndSentiment" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM sentiment_analysis 
+        WHERE game_id = #{gameId} AND sentiment_type = #{sentimentType}
+        ORDER BY create_time DESC LIMIT #{limit}
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.SentimentAnalysis" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sentiment_analysis (review_id, game_id, sentiment_type, sentiment_score, 
+        positive_score, negative_score, segmented_words, keywords)
+        VALUES (#{reviewId}, #{gameId}, #{sentimentType}, #{sentimentScore},
+        #{positiveScore}, #{negativeScore}, 
+        (SELECT JSON_ARRAYAGG(word) FROM JSON_TABLE(#{segmentedWords}, '$[*]' COLUMNS(word VARCHAR(255) PATH '$')) AS jt),
+        (SELECT JSON_ARRAYAGG(word) FROM JSON_TABLE(#{keywords}, '$[*]' COLUMNS(word VARCHAR(255) PATH '$')) AS jt))
+    </insert>
+    
+    <update id="update" parameterType="com.gameanalysis.entity.SentimentAnalysis">
+        UPDATE sentiment_analysis
+        SET sentiment_type = #{sentimentType},
+            sentiment_score = #{sentimentScore},
+            positive_score = #{positiveScore},
+            negative_score = #{negativeScore},
+            segmented_words = #{segmentedWords},
+            keywords = #{keywords}
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM sentiment_analysis WHERE id = #{id}
+    </delete>
+</mapper>

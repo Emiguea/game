@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3A游戏用户评论数据分析平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .header h1 {
+            font-size: 42px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #a0a0a0;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, #00d4ff, #7b2cbf);
+            border-radius: 2px;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            font-size: 16px;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+        
+        .card .value {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a0a0a0;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .form-group select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+        
+        .btn {
+            padding: 12px 32px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin-top: 20px;
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .three-column {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #a0a0a0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            border-color: transparent;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .game-list {
+            list-style: none;
+        }
+        
+        .game-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .game-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .game-info span {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+        
+        .game-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #a0a0a0;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #22c55e;
+        }
+        
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #3b82f6;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column,
+            .three-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎮 3A游戏用户评论数据分析平台</h1>
+            <p>基于数据挖掘的游戏评论情感分析与可视化平台</p>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="home">首页</div>
+            <div class="nav-tab" data-tab="games">游戏管理</div>
+            <div class="nav-tab" data-tab="analysis">数据分析</div>
+            <div class="nav-tab" data-tab="visualization">可视化</div>
+        </div>
+        
+        <div id="tab-home" class="tab-content active">
+            <div class="section">
+                <div class="section-title">平台概览</div>
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>已注册游戏</h3>
+                        <div class="value" id="stat-games">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>评论总数</h3>
+                        <div class="value" id="stat-reviews">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>已分析评论</h3>
+                        <div class="value" id="stat-analyzed">-</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">功能介绍</div>
+                <div class="three-column">
+                    <div class="card">
+                        <h3>📝 情感分析</h3>
+                        <p style="color: #a0a0a0; margin-top: 10px; font-size: 14px;">
+                            使用HanLP进行中文分词，结合情感词典实现正面/负面/中性情感分类
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>🔍 数据挖掘</h3>
+                        <p style="color: #a0a0a0; margin-top: 10px; font-size: 14px;">
+                            TF-IDF提取关键词，Apriori算法挖掘关联规则，K-Means聚类差评原因
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>📊 可视化展示</h3>
+                        <p style="color: #a0a0a0; margin-top: 10px; font-size: 14px;">
+                            ECharts渲染情感趋势图、词云、关联网络图、多维度评分雷达图
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-games" class="tab-content">
+            <div class="section">
+                <div class="section-title">注册新游戏</div>
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>游戏名称</label>
+                        <input type="text" id="gameName" placeholder="请输入游戏名称">
+                    </div>
+                    <div class="form-group">
+                        <label>平台</label>
+                        <select id="platform">
+                            <option value="Steam">Steam</option>
+                            <option value="TapTap">TapTap</option>
+                            <option value="Epic">Epic Games</option>
+                            <option value="Other">其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>应用ID (App ID)</label>
+                        <input type="text" id="appId" placeholder="Steam AppID 或 TapTap Game ID">
+                    </div>
+                    <div class="form-group">
+                        <label>游戏页面URL (可选)</label>
+                        <input type="text" id="gameUrl" placeholder="游戏商店页面链接">
+                    </div>
+                </div>
+                <button class="btn" onclick="registerGame()">注册游戏</button>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">已注册游戏</div>
+                <div id="gameList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        加载中...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-analysis" class="tab-content">
+            <div class="section">
+                <div class="section-title">选择游戏</div>
+                <div class="form-group">
+                    <label>选择要分析的游戏</label>
+                    <select id="analysisGameSelect">
+                        <option value="">请选择游戏</option>
+                    </select>
+                </div>
+                
+                <div class="nav-tabs" style="margin-top: 20px;">
+                    <div class="nav-tab active" data-analysis="crawl">爬取评论</div>
+                    <div class="nav-tab" data-analysis="sentiment">情感分析</div>
+                    <div class="nav-tab" data-analysis="wordcloud">词云分析</div>
+                    <div class="nav-tab" data-analysis="association">关联规则</div>
+                    <div class="nav-tab" data-analysis="dimension">维度评分</div>
+                    <div class="nav-tab" data-analysis="version">版本对比</div>
+                    <div class="nav-tab" data-analysis="cluster">差评聚类</div>
+                </div>
+                
+                <div id="analysis-crawl" class="analysis-content active">
+                    <div class="form-group">
+                        <label>爬取数量</label>
+                        <input type="number" id="crawlCount" value="1000" min="100" max="10000">
+                    </div>
+                    <button class="btn" onclick="startCrawl()">开始爬取</button>
+                </div>
+                
+                <div id="analysis-sentiment" class="analysis-content">
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        对未分析的评论进行情感分析，使用HanLP分词和情感词典进行情感打分
+                    </p>
+                    <button class="btn" onclick="runSentimentAnalysis()">执行情感分析</button>
+                </div>
+                
+                <div id="analysis-wordcloud" class="analysis-content">
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        使用TF-IDF算法提取高频特征词，生成词云数据
+                    </p>
+                    <button class="btn" onclick="runWordCloudAnalysis()">生成词云</button>
+                </div>
+                
+                <div id="analysis-association" class="analysis-content">
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label>最小支持度 (Min Support)</label>
+                            <input type="number" id="minSupport" value="0.05" step="0.01" min="0" max="1">
+                        </div>
+                        <div class="form-group">
+                            <label>最小置信度 (Min Confidence)</label>
+                            <input type="number" id="minConfidence" value="0.3" step="0.01" min="0" max="1">
+                        </div>
+                    </div>
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        使用Apriori算法挖掘评论中的共现话题和关联规则
+                    </p>
+                    <button class="btn" onclick="runAssociationAnalysis()">挖掘关联规则</button>
+                </div>
+                
+                <div id="analysis-dimension" class="analysis-content">
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        分析评论中关于画面、剧情、优化、操作、音效等维度的评价
+                    </p>
+                    <button class="btn" onclick="runDimensionAnalysis()">分析维度评分</button>
+                </div>
+                
+                <div id="analysis-version" class="analysis-content">
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        按游戏版本分组，对比不同版本更新前后的口碑变化
+                    </p>
+                    <button class="btn" onclick="runVersionAnalysis()">分析版本对比</button>
+                </div>
+                
+                <div id="analysis-cluster" class="analysis-content">
+                    <div class="form-group">
+                        <label>聚类数量</label>
+                        <input type="number" id="clusterCount" value="5" min="2" max="20">
+                    </div>
+                    <p style="color: #a0a0a0; margin-bottom: 20px;">
+                        使用K-Means算法对差评进行聚类，找出热门差评原因
+                    </p>
+                    <button class="btn" onclick="runClusterAnalysis()">执行差评聚类</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-visualization" class="tab-content">
+            <div class="section">
+                <div class="section-title">选择游戏</div>
+                <div class="form-group">
+                    <label>选择要查看的游戏</label>
+                    <select id="visualGameSelect">
+                        <option value="">请选择游戏</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">情感概览</div>
+                <div class="two-column">
+                    <div class="chart-container" id="sentimentPieChart"></div>
+                    <div class="chart-container" id="sentimentTrendChart"></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">词云分析</div>
+                <div class="nav-tabs">
+                    <div class="nav-tab active" data-wordcloud="all">全部</div>
+                    <div class="nav-tab" data-wordcloud="positive">正面</div>
+                    <div class="nav-tab" data-wordcloud="negative">负面</div>
+                </div>
+                <div class="chart-container" id="wordCloudChart"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">关联规则网络</div>
+                <div class="chart-container" id="associationChart" style="height: 500px;"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">多维度评分</div>
+                <div class="two-column">
+                    <div class="chart-container" id="dimensionRadarChart"></div>
+                    <div class="chart-container" id="dimensionBarChart"></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">版本口碑对比</div>
+                <div class="chart-container" id="versionChart"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">差评原因聚类</div>
+                <div class="chart-container" id="clusterChart"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '';
+        
+        let sentimentPieChart, sentimentTrendChart, wordCloudChart;
+        let associationChart, dimensionRadarChart, dimensionBarChart;
+        let versionChart, clusterChart;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initTabs();
+            initAnalysisTabs();
+            initWordCloudTabs();
+            loadGames();
+            loadStats();
+            initCharts();
+        });
+        
+        function initTabs() {
+            document.querySelectorAll('.nav-tab[data-tab]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-tab[data-tab]').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    const tabId = this.dataset.tab;
+                    document.getElementById(`tab-${tabId}`).classList.add('active');
+                    
+                    if (tabId === 'games') {
+                        loadGames();
+                    } else if (tabId === 'analysis' || tabId === 'visualization') {
+                        loadGameSelects();
+                    }
+                });
+            });
+        }
+        
+        function initAnalysisTabs() {
+            document.querySelectorAll('.nav-tab[data-analysis]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-tab[data-analysis]').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.analysis-content').forEach(c => c.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    const analysisId = this.dataset.analysis;
+                    document.getElementById(`analysis-${analysisId}`).classList.add('active');
+                });
+            });
+        }
+        
+        function initWordCloudTabs() {
+            document.querySelectorAll('.nav-tab[data-wordcloud]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-tab[data-wordcloud]').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const type = this.dataset.wordcloud;
+                    loadWordCloud(type);
+                });
+            });
+        }
+        
+        function initCharts() {
+            sentimentPieChart = echarts.init(document.getElementById('sentimentPieChart'));
+            sentimentTrendChart = echarts.init(document.getElementById('sentimentTrendChart'));
+            wordCloudChart = echarts.init(document.getElementById('wordCloudChart'));
+            associationChart = echarts.init(document.getElementById('associationChart'));
+            dimensionRadarChart = echarts.init(document.getElementById('dimensionRadarChart'));
+            dimensionBarChart = echarts.init(document.getElementById('dimensionBarChart'));
+            versionChart = echarts.init(document.getElementById('versionChart'));
+            clusterChart = echarts.init(document.getElementById('clusterChart'));
+            
+            window.addEventListener('resize', function() {
+                sentimentPieChart.resize();
+                sentimentTrendChart.resize();
+                wordCloudChart.resize();
+                associationChart.resize();
+                dimensionRadarChart.resize();
+                dimensionBarChart.resize();
+                versionChart.resize();
+                clusterChart.resize();
+            });
+        }
+        
+        async function loadGames() {
+            try {
+                const response = await fetch(`${API_BASE}/api/games`);
+                const result = await response.json();
+                
+                const gameList = document.getElementById('gameList');
+                
+                if (!result.data || result.data.length === 0) {
+                    gameList.innerHTML = '<div class="alert alert-info">暂无已注册的游戏</div>';
+                    return;
+                }
+                
+                let html = '<ul class="game-list">';
+                result.data.forEach(game => {
+                    html += `
+                        <li class="game-item">
+                            <div class="game-info">
+                                <h4>${game.gameName}</h4>
+                                <span>平台: ${game.platform} | App ID: ${game.appId}</span>
+                            </div>
+                            <div class="game-actions">
+                                <button class="btn btn-sm" onclick="viewGame(${game.id})">查看</button>
+                                <button class="btn btn-sm" onclick="crawlGameReviews(${game.id}, '${game.platform}', '${game.appId}')">爬取</button>
+                            </div>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                gameList.innerHTML = html;
+            } catch (error) {
+                console.error('加载游戏列表失败:', error);
+                document.getElementById('gameList').innerHTML = '<div class="alert alert-error">加载失败</div>';
+            }
+        }
+        
+        async function loadGameSelects() {
+            try {
+                const response = await fetch(`${API_BASE}/api/games`);
+                const result = await response.json();
+                
+                const analysisSelect = document.getElementById('analysisGameSelect');
+                const visualSelect = document.getElementById('visualGameSelect');
+                
+                analysisSelect.innerHTML = '<option value="">请选择游戏</option>';
+                visualSelect.innerHTML = '<option value="">请选择游戏</option>';
+                
+                if (result.data) {
+                    result.data.forEach(game => {
+                        const option1 = document.createElement('option');
+                        option1.value = game.id;
+                        option1.textContent = `${game.gameName} (${game.platform})`;
+                        analysisSelect.appendChild(option1);
+                        
+                        const option2 = document.createElement('option');
+                        option2.value = game.id;
+                        option2.textContent = `${game.gameName} (${game.platform})`;
+                        visualSelect.appendChild(option2);
+                    });
+                }
+                
+                visualSelect.addEventListener('change', function() {
+                    if (this.value) {
+                        loadAllVisualizations(this.value);
+                    }
+                });
+            } catch (error) {
+                console.error('加载游戏列表失败:', error);
+            }
+        }
+        
+        async function loadStats() {
+            try {
+                const gamesResponse = await fetch(`${API_BASE}/api/games`);
+                const gamesResult = await gamesResponse.json();
+                document.getElementById('stat-games').textContent = gamesResult.data ? gamesResult.data.length : 0;
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+        
+        async function registerGame() {
+            const gameName = document.getElementById('gameName').value;
+            const platform = document.getElementById('platform').value;
+            const appId = document.getElementById('appId').value;
+            const gameUrl = document.getElementById('gameUrl').value;
+            
+            if (!gameName || !appId) {
+                alert('请填写游戏名称和应用ID');
+                return;
+            }
+            
+            try {
+                const params = new URLSearchParams();
+                params.append('gameName', gameName);
+                params.append('platform', platform);
+                params.append('appId', appId);
+                if (gameUrl) params.append('gameUrl', gameUrl);
+                
+                const response = await fetch(`${API_BASE}/api/games/register?${params}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    alert('游戏注册成功！');
+                    document.getElementById('gameName').value = '';
+                    document.getElementById('appId').value = '';
+                    document.getElementById('gameUrl').value = '';
+                    loadGames();
+                } else {
+                    alert('注册失败: ' + result.message);
+                }
+            } catch (error) {
+                alert('注册失败: ' + error.message);
+            }
+        }
+        
+        function viewGame(gameId) {
+            window.location.href = `/game/${gameId}`;
+        }
+        
+        async function crawlGameReviews(gameId, platform, appId) {
+            if (!confirm('确定要开始爬取评论吗？这可能需要一些时间。')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/games/${gameId}/crawl?maxReviews=1000`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message || '爬取任务已启动');
+            } catch (error) {
+                alert('启动爬取失败: ' + error.message);
+            }
+        }
+        
+        function getSelectedGameId() {
+            const select = document.getElementById('analysisGameSelect');
+            if (!select.value) {
+                alert('请先选择游戏');
+                return null;
+            }
+            return select.value;
+        }
+        
+        async function startCrawl() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            const maxReviews = document.getElementById('crawlCount').value;
+            
+            if (!confirm('确定要开始爬取评论吗？')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/games/${gameId}/crawl?maxReviews=${maxReviews}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('启动爬取失败: ' + error.message);
+            }
+        }
+        
+        async function runSentimentAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/reviews/game/${gameId}/analyze`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function runWordCloudAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/word-cloud/${gameId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function runAssociationAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            const minSupport = document.getElementById('minSupport').value;
+            const minConfidence = document.getElementById('minConfidence').value;
+            
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/analysis/association-rules/${gameId}?minSupport=${minSupport}&minConfidence=${minConfidence}`, 
+                    { method: 'POST' }
+                );
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function runDimensionAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/dimensions/${gameId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function runVersionAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/version-comparison/${gameId}`, {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function runClusterAnalysis() {
+            const gameId = getSelectedGameId();
+            if (!gameId) return;
+            
+            const clusterCount = document.getElementById('clusterCount').value;
+            
+            try {
+                const response = await fetch(
+                    `${API_BASE}/api/analysis/negative-clusters/${gameId}?clusterCount=${clusterCount}`, 
+                    { method: 'POST' }
+                );
+                
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('执行失败: ' + error.message);
+            }
+        }
+        
+        async function loadAllVisualizations(gameId) {
+            await Promise.all([
+                loadSentimentPie(gameId),
+                loadSentimentTrend(gameId),
+                loadWordCloud('all'),
+                loadAssociationNetwork(gameId),
+                loadDimensionCharts(gameId),
+                loadVersionChart(gameId),
+                loadClusterChart(gameId)
+            ]);
+        }
+        
+        async function loadSentimentPie(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/charts/sentiment-stats/${gameId}`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const data = result.data;
+                    const option = {
+                        title: {
+                            text: '情感分布',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{a} <br/>{b}: {c} ({d}%)'
+                        },
+                        legend: {
+                            orient: 'vertical',
+                            left: 'left',
+                            textStyle: { color: '#a0a0a0' }
+                        },
+                        series: [{
+                            name: '情感分布',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            avoidLabelOverlap: false,
+                            itemStyle: {
+                                borderRadius: 10,
+                                borderColor: '#1a1a2e',
+                                borderWidth: 2
+                            },
+                            label: {
+                                show: false,
+                                position: 'center'
+                            },
+                            emphasis: {
+                                label: {
+                                    show: true,
+                                    fontSize: 20,
+                                    fontWeight: 'bold'
+                                }
+                            },
+                            labelLine: {
+                                show: false
+                            },
+                            data: [
+                                { value: data.positiveCount, name: '正面', itemStyle: { color: '#22c55e' } },
+                                { value: data.negativeCount, name: '负面', itemStyle: { color: '#ef4444' } },
+                                { value: data.neutralCount, name: '中性', itemStyle: { color: '#6b7280' } }
+                            ]
+                        }]
+                    };
+                    sentimentPieChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载情感分布失败:', error);
+            }
+        }
+        
+        async function loadSentimentTrend(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/charts/sentiment-trend/${gameId}?granularity=DAY`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const data = result.data;
+                    const option = {
+                        title: {
+                            text: '情感趋势',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'axis'
+                        },
+                        legend: {
+                            data: ['正面', '负面', '中性'],
+                            bottom: 10,
+                            textStyle: { color: '#a0a0a0' }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '15%',
+                            top: '15%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            boundaryGap: false,
+                            data: data.labels || [],
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' },
+                            splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+                        },
+                        series: [
+                            {
+                                name: '正面',
+                                type: 'line',
+                                smooth: true,
+                                data: data.positiveCounts || [],
+                                itemStyle: { color: '#22c55e' },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(34, 197, 94, 0.3)' },
+                                        { offset: 1, color: 'rgba(34, 197, 94, 0)' }
+                                    ])
+                                }
+                            },
+                            {
+                                name: '负面',
+                                type: 'line',
+                                smooth: true,
+                                data: data.negativeCounts || [],
+                                itemStyle: { color: '#ef4444' },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(239, 68, 68, 0.3)' },
+                                        { offset: 1, color: 'rgba(239, 68, 68, 0)' }
+                                    ])
+                                }
+                            },
+                            {
+                                name: '中性',
+                                type: 'line',
+                                smooth: true,
+                                data: data.neutralCounts || [],
+                                itemStyle: { color: '#6b7280' },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(107, 114, 128, 0.3)' },
+                                        { offset: 1, color: 'rgba(107, 114, 128, 0)' }
+                                    ])
+                                }
+                            }
+                        ]
+                    };
+                    sentimentTrendChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载情感趋势失败:', error);
+            }
+        }
+        
+        async function loadWordCloud(type) {
+            const gameId = document.getElementById('visualGameSelect').value;
+            if (!gameId) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/word-cloud/${gameId}?sentimentType=${type}&limit=100`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const option = {
+                        title: {
+                            text: type === 'all' ? '全部词云' : (type === 'positive' ? '正面词云' : '负面词云'),
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: '{b}: {c}'
+                        },
+                        series: [{
+                            type: 'wordCloud',
+                            gridSize: 8,
+                            sizeRange: [12, 60],
+                            rotationRange: [-45, 45],
+                            shape: 'circle',
+                            drawOutOfBound: false,
+                            textStyle: {
+                                fontFamily: 'Microsoft YaHei',
+                                fontWeight: 'bold',
+                                color: function() {
+                                    const colors = ['#00d4ff', '#7b2cbf', '#22c55e', '#f59e0b', '#ef4444'];
+                                    return colors[Math.floor(Math.random() * colors.length)];
+                                }
+                            },
+                            emphasis: {
+                                textStyle: {
+                                    shadowBlur: 10,
+                                    shadowColor: '#00d4ff'
+                                }
+                            },
+                            data: result.data.map(item => ({
+                                name: item.name,
+                                value: item.value
+                            }))
+                        }]
+                    };
+                    wordCloudChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载词云失败:', error);
+            }
+        }
+        
+        async function loadAssociationNetwork(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/association-rules/${gameId}/chart?limit=50`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data && result.data.length > 0) {
+                    const chartData = result.data[0];
+                    const option = {
+                        title: {
+                            text: '话题关联网络',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'item',
+                            formatter: function(params) {
+                                if (params.dataType === 'edge') {
+                                    return `${params.data.source} → ${params.data.target}<br/>置信度: ${(params.data.confidence * 100).toFixed(1)}%`;
+                                }
+                                return params.name;
+                            }
+                        },
+                        series: [{
+                            type: 'graph',
+                            layout: 'force',
+                            animation: true,
+                            label: {
+                                show: true,
+                                position: 'right',
+                                formatter: '{b}',
+                                color: '#fff'
+                            },
+                            draggable: true,
+                            data: chartData.nodes || [],
+                            links: chartData.links || [],
+                            lineStyle: {
+                                color: 'source',
+                                curveness: 0.3,
+                                opacity: 0.6
+                            },
+                            emphasis: {
+                                focus: 'adjacency',
+                                lineStyle: {
+                                    width: 5
+                                }
+                            },
+                            force: {
+                                repulsion: 400,
+                                edgeLength: [80, 200]
+                            },
+                            itemStyle: {
+                                color: function(params) {
+                                    const colors = ['#00d4ff', '#7b2cbf', '#22c55e', '#f59e0b', '#ef4444', '#06b6d4'];
+                                    return colors[params.dataIndex % colors.length];
+                                }
+                            }
+                        }]
+                    };
+                    associationChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载关联网络失败:', error);
+            }
+        }
+        
+        async function loadDimensionCharts(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/dimensions/${gameId}/chart`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const data = result.data;
+                    
+                    const radarOption = {
+                        title: {
+                            text: '维度评分雷达图',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {},
+                        radar: {
+                            indicator: data.dimensions ? data.dimensions.map((d, i) => ({
+                                name: d,
+                                max: 100
+                            })) : [],
+                            axisName: {
+                                color: '#fff'
+                            },
+                            splitArea: {
+                                areaStyle: {
+                                    color: ['rgba(0, 212, 255, 0.1)', 'rgba(123, 44, 191, 0.1)'],
+                                    shadowColor: 'rgba(0, 0, 0, 0.2)',
+                                    shadowBlur: 10
+                                }
+                            },
+                            splitLine: {
+                                lineStyle: {
+                                    color: 'rgba(255, 255, 255, 0.2)'
+                                }
+                            },
+                            axisLine: {
+                                lineStyle: {
+                                    color: 'rgba(255, 255, 255, 0.2)'
+                                }
+                            }
+                        },
+                        series: [{
+                            type: 'radar',
+                            data: [{
+                                value: data.avgScores || [],
+                                name: '综合评分',
+                                areaStyle: {
+                                    color: 'rgba(0, 212, 255, 0.3)'
+                                },
+                                lineStyle: {
+                                    color: '#00d4ff'
+                                },
+                                itemStyle: {
+                                    color: '#00d4ff'
+                                }
+                            }]
+                        }]
+                    };
+                    dimensionRadarChart.setOption(radarOption);
+                    
+                    const barOption = {
+                        title: {
+                            text: '维度正负评论对比',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            }
+                        },
+                        legend: {
+                            data: ['正面', '负面'],
+                            bottom: 10,
+                            textStyle: { color: '#a0a0a0' }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '15%',
+                            top: '15%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: data.dimensions || [],
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' },
+                            splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+                        },
+                        series: [
+                            {
+                                name: '正面',
+                                type: 'bar',
+                                stack: 'total',
+                                data: data.positiveCounts || [],
+                                itemStyle: { color: '#22c55e' }
+                            },
+                            {
+                                name: '负面',
+                                type: 'bar',
+                                stack: 'total',
+                                data: data.negativeCounts || [],
+                                itemStyle: { color: '#ef4444' }
+                            }
+                        ]
+                    };
+                    dimensionBarChart.setOption(barOption);
+                }
+            } catch (error) {
+                console.error('加载维度图表失败:', error);
+            }
+        }
+        
+        async function loadVersionChart(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/version-comparison/${gameId}/chart`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const data = result.data;
+                    const option = {
+                        title: {
+                            text: '版本口碑对比',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'cross'
+                            }
+                        },
+                        legend: {
+                            data: ['好评率', '评论数量'],
+                            bottom: 10,
+                            textStyle: { color: '#a0a0a0' }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '15%',
+                            top: '15%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: data.versions || [],
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' }
+                        },
+                        yAxis: [
+                            {
+                                type: 'value',
+                                name: '好评率(%)',
+                                position: 'left',
+                                max: 100,
+                                axisLine: { lineStyle: { color: '#00d4ff' } },
+                                axisLabel: { color: '#a0a0a0', formatter: '{value}%' },
+                                splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+                            },
+                            {
+                                type: 'value',
+                                name: '评论数',
+                                position: 'right',
+                                axisLine: { lineStyle: { color: '#7b2cbf' } },
+                                axisLabel: { color: '#a0a0a0' },
+                                splitLine: { show: false }
+                            }
+                        ],
+                        series: [
+                            {
+                                name: '好评率',
+                                type: 'line',
+                                yAxisIndex: 0,
+                                data: data.positiveRates || [],
+                                smooth: true,
+                                itemStyle: { color: '#00d4ff' },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(0, 212, 255, 0.3)' },
+                                        { offset: 1, color: 'rgba(0, 212, 255, 0)' }
+                                    ])
+                                }
+                            },
+                            {
+                                name: '评论数量',
+                                type: 'bar',
+                                yAxisIndex: 1,
+                                data: data.reviewCounts || [],
+                                itemStyle: { color: '#7b2cbf' }
+                            }
+                        ]
+                    };
+                    versionChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载版本对比失败:', error);
+            }
+        }
+        
+        async function loadClusterChart(gameId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/analysis/negative-clusters/${gameId}/chart`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    const data = result.data;
+                    const option = {
+                        title: {
+                            text: '差评原因聚类分布',
+                            left: 'center',
+                            textStyle: { color: '#fff' }
+                        },
+                        tooltip: {
+                            trigger: 'axis',
+                            axisPointer: {
+                                type: 'shadow'
+                            },
+                            formatter: function(params) {
+                                const idx = params[0].dataIndex;
+                                const keywords = data.keywords ? data.keywords[idx] : [];
+                                let result = `<strong>${params[0].name}</strong><br/>`;
+                                result += `评论数量: ${params[0].value}<br/>`;
+                                result += `关键词: ${keywords.join(', ')}`;
+                                return result;
+                            }
+                        },
+                        grid: {
+                            left: '3%',
+                            right: '4%',
+                            bottom: '15%',
+                            top: '15%',
+                            containLabel: true
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: data.clusterNames || [],
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { 
+                                color: '#a0a0a0',
+                                rotate: 30
+                            }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            name: '评论数量',
+                            axisLine: { lineStyle: { color: '#a0a0a0' } },
+                            axisLabel: { color: '#a0a0a0' },
+                            splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+                        },
+                        series: [{
+                            type: 'bar',
+                            data: data.reviewCounts || [],
+                            itemStyle: {
+                                color: function(params) {
+                                    const colors = ['#ef4444', '#f59e0b', '#7c3aed', '#06b6d4', '#22c55e'];
+                                    return colors[params.dataIndex % colors.length];
+                                },
+                                borderRadius: [8, 8, 0, 0]
+                            }
+                        }]
+                    };
+                    clusterChart.setOption(option);
+                }
+            } catch (error) {
+                console.error('加载聚类图表失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

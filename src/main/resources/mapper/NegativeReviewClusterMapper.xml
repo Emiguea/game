@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gameanalysis.mapper.NegativeReviewClusterMapper">
+    
+    <resultMap id="BaseResultMap" type="com.gameanalysis.entity.NegativeReviewCluster">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="game_id" property="gameId" jdbcType="BIGINT"/>
+        <result column="cluster_id" property="clusterId" jdbcType="INTEGER"/>
+        <result column="cluster_name" property="clusterName" jdbcType="VARCHAR"/>
+        <result column="review_count" property="reviewCount" jdbcType="INTEGER"/>
+        <result column="top_keywords" property="topKeywords" jdbcType="LONGVARCHAR"/>
+        <result column="example_reviews" property="exampleReviews" jdbcType="LONGVARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+        id, game_id, cluster_id, cluster_name, review_count, top_keywords, example_reviews, create_time
+    </sql>
+    
+    <select id="selectByGameId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM negative_review_cluster 
+        WHERE game_id = #{gameId} ORDER BY review_count DESC
+    </select>
+    
+    <insert id="insert" parameterType="com.gameanalysis.entity.NegativeReviewCluster" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO negative_review_cluster (game_id, cluster_id, cluster_name, review_count, 
+        top_keywords, example_reviews)
+        VALUES (#{gameId}, #{clusterId}, #{clusterName}, #{reviewCount},
+        #{topKeywords}, #{exampleReviews})
+    </insert>
+    
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO negative_review_cluster (game_id, cluster_id, cluster_name, review_count, 
+        top_keywords, example_reviews)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.gameId}, #{item.clusterId}, #{item.clusterName}, #{item.reviewCount},
+            #{item.topKeywords}, #{item.exampleReviews})
+        </foreach>
+    </insert>
+    
+    <delete id="deleteByGameId">
+        DELETE FROM negative_review_cluster WHERE game_id = #{gameId}
+    </delete>
+</mapper>
